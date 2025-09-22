@@ -9,13 +9,14 @@ current_dir = dirname(abspath(__file__))
 wellknown_path = join(current_dir, ".well-known")
 historical_data = join(current_dir, "weather.json")
 
-app = FastAPI()
-app.mount("/.well-known", StaticFiles(directory=wellknown_path), name="static")
+app = FastAPI()  # Create a FastAPI application instance
+app.mount("/.well-known", StaticFiles(directory=wellknown_path), name="static")  # Mount the .well-known directory to serve static files at /.well-known
 
 
 # load historical json data and serialize it:
 with open(historical_data, "r") as f:
     data = json.load(f)
+
 
 @app.get('/')
 def root():
@@ -30,7 +31,6 @@ def root():
 def countries():
     return list(data.keys())
 
-
 @app.get('/countries/{country}/{city}/{month}')
 def monthly_average(country: str, city: str, month: str):
     return data[country][city][month]
@@ -39,3 +39,8 @@ def monthly_average(country: str, city: str, month: str):
 openapi_schema = app.openapi()
 with open(join(wellknown_path, "openapi.json"), "w") as f:
     json.dump(openapi_schema, f)
+
+@app.get('/countries/{country}/cities')
+def cities(country: str):
+    return list(data[country].keys())
+
